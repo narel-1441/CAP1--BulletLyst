@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bullet Lyst</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&display=swap">
+<style>
+:root{--bg:#667c8c;--card:#f2eee9;--ink:#2b2b2b;--mut:#666;--acc:#5b97d4;--tab:#333;--navy:#323f58;--row:#fff;--row2:#f1f1f1;--line:#777;--ok:#4a9a82;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#2d3a44;--card:#262b30;--ink:#eee;--mut:#aaa;--row:#30363c;--row2:#2a3036;--line:#888}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#2d3a44;--card:#262b30;--ink:#eee;--mut:#aaa;--row:#30363c;--row2:#2a3036;--line:#888}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px Arial,sans-serif;min-height:100vh}
+#app{max-width:440px;margin:0 auto;padding:0 14px 40px}
+.tab{background:var(--tab);color:#fff;text-align:center;width:215px;margin:0 auto;padding:8px 10px 10px;border-radius:0 0 26px 26px;position:relative;z-index:2}
+.tab h1{margin:0;font:700 28px Lora,Georgia,serif}.tab small{font:13px Lora,Georgia,serif}
+.card{background:var(--card);border-radius:26px;padding:22px;margin:-22px 0 20px;padding-top:42px;position:relative}
+h2{font-size:26px;text-decoration:underline;margin:0 0 12px}
+label{display:block;margin:12px 0 4px}label b{color:#c33}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;background:#fff;color:#222;font:inherit;border-radius:3px}
+.row{display:flex;gap:12px}.row>*{flex:1}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#fff;border:0;padding:12px 34px;border-radius:3px;display:block;margin:22px auto 0}
+.ghost{background:#fff;color:var(--acc);border:2px solid var(--line);border-radius:12px;padding:22px 10px}
+.sq{background:var(--navy);color:#fff;border:0;border-radius:10px;width:54px;height:54px;font-size:34px;line-height:1;display:grid;place-items:center}
+.round{position:absolute;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;border:3px solid #fff;font-size:22px}
+.msg{font-weight:700;text-align:center;margin-top:16px}.err{color:#c33;font-weight:700;margin-top:12px;text-align:center}
+.link{background:none;border:0;color:var(--acc);padding:0}
+.list{border:2px solid var(--line);max-height:300px;overflow:auto;background:var(--row)}
+.item{display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--row)}.item:nth-child(even){background:var(--row2)}
+.circ{flex:none;width:28px;height:28px;border-radius:50%;border:3px solid var(--line);background:none;color:#fff;padding:0;font-size:14px}
+.done .circ{background:var(--ok);border-color:var(--ok)}.done .t{text-decoration:line-through;color:var(--mut)}
+.t{font-size:17px}.n,.d{font-size:12px;color:var(--mut);margin-left:6px}.d b{text-decoration:underline;color:var(--ink)}
+.shelf{display:flex;gap:16px;overflow-x:auto;border:2px solid var(--line);background:var(--row);padding:12px;scroll-snap-type:x mandatory}
+.nb{flex:none;text-align:center;background:none;border:0;color:var(--ink);scroll-snap-align:start;font-family:cursive}
+.nb i{display:block;width:62px;height:76px;border-radius:9px;margin:0 auto 6px;border-left:8px dotted #111}
+.nb[aria-pressed=true] i{outline:3px solid var(--acc);outline-offset:2px}
+.cal{background:var(--row);box-shadow:0 2px 8px #0004}.cal .hd{background:var(--bg);color:#fff;text-align:center;font:700 26px Lora,serif;padding:12px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-weight:700}.nav button{background:none;border:0;color:var(--ink);font-size:22px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;padding:0 6px 10px}.g span{font-size:11px;color:var(--mut);padding:4px}
+.g button{aspect-ratio:1;border:0;background:none;color:var(--ink);border-radius:50%;position:relative;font-size:13px}
+.g .sel{background:var(--ok);color:#fff}.g .has::after{content:"";position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acc)}
+h3{font-family:Lora,serif;margin:16px 0 4px}.empty{padding:14px;color:var(--mut);font-size:14px;background:var(--row)}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(92vw,400px);padding:20px}dialog::backdrop{background:#0008}
+img.logo{display:block;width:72px;height:72px;margin:-14px auto 6px;border-radius:16px}
+small.hint{color:var(--mut);font-size:12px}
+</style>
+</head>
+<body><div id="app"></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+// ---------- storage (per-viewer, local only) ----------
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s),app=$("#app"),dlg=$("#dlg");
+const COLORS=["#e04a24","#e8963a","#f7ee50","#5aa650","#4b8fd0","#9b59b6"];
+let S={f:{},view:"login",user:null,data:null,agenda:"all",cal:new Date(),err:"",msg:""};
+
+// ---------- auth (demo only: PBKDF2-hashed, stored locally, no server) ----------
+async function kdf(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+ const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:150000,hash:"SHA-256"},k,256);
+ return btoa(String.fromCharCode(...new Uint8Array(b)))}
+// ---------- cross-device sync: one private record per signed-in identity ----------
+let REF=null,UID=null,unsub=null,ACCT=ls.get("bl_acct",null);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const boot=(async()=>{const T=ms=>new Promise(r=>setTimeout(r,ms));
+ try{if(window.claude)await Promise.race([(async()=>{const db=await claude.use("db"),u=await claude.use("user");
+  if(db&&u){UID=await u.id();if(UID){REF=db.collection("data/users/"+UID).doc("acct");const s=await REF.get();if(s.exists)ACCT=clone(s.data())}}})(),T(6000)])}catch(e){REF=null}
+ S.sync=REF?"cloud":"local"})();
+const syncNote=()=>`<p style="text-align:center;font-size:12px;color:var(--mut)">${S.sync==="cloud"?"☁ Your account syncs across all your devices.":S.sync==="local"?"Sync unavailable here: data stays on this device.":"Connecting…"}</p>`;
+const LOGO='<img class="logo" alt="BulletLyst notebook icon" src="data:image/png;base64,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">';
+function load(){const p=ACCT.profile;S.user=p.email;S.data={agendas:ACCT.agendas||[],tasks:ACCT.tasks||[]};S.view="dash";S.agenda="all";S.err="";S.f={};startReminders();
+ if(unsub)unsub();if(REF)unsub=REF.onSnapshot(sn=>{if(!S.user||!sn.exists||sn.metadata.hasPendingWrites)return;const d=clone(sn.data());ACCT=d;S.data={agendas:d.agendas||[],tasks:d.tasks||[]};ls.set("bl_acct",d);if(!dlg.open)render()},()=>{})}
+function save(){ACCT.agendas=S.data.agendas;ACCT.tasks=S.data.tasks;ACCT.updated=Date.now();ls.set("bl_acct",ACCT);if(REF)REF.set(clone(ACCT)).catch(()=>{})}
+
+// ---------- date helpers ----------
+const fmt=d=>d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+const wk=d=>{const s=new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay());return[s,new Date(s.getFullYear(),s.getMonth(),s.getDate()+7)]};
+const inWeek=(t,d)=>{const[a,b]=wk(d),x=new Date(t.due);return x>=a&&x<b};
+const inMonth=(t,d)=>{const x=new Date(t.due);return x.getMonth()===d.getMonth()&&x.getFullYear()===d.getFullYear()};
+const sameDay=(a,b)=>a.toDateString()===b.toDateString();
+const sorted=a=>[...a].sort((x,y)=>(x.due||"9").localeCompare(y.due||"9"));
+const when=t=>t.due?new Date(t.due).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"No date";
+
+// ---------- views ----------
+const head=(sub,title="Bullet Lyst")=>`<div class="tab"><h1>${title}</h1><small>${sub}</small></div>`;
+function items(list){return list.length?sorted(list).map(t=>`<div class="item ${t.done?"done":""}"><button class="circ" data-act="toggle" data-id="${t.id}" aria-label="Mark done">${t.done?"✓":""}</button><div><div class="t">${esc(t.title)}</div>${t.notes?`<div class="n">${esc(t.notes)}</div>`:""}<div class="d"><b>Due:</b> ${esc(when(t))}</div></div></div>`).join(""):`<div class="empty">Nothing here yet. Tap + to add something.</div>`}
+const VIEWS={
+login:()=>`${head("Log In")}<form class="card" data-form="login">${LOGO}<label>Email<b>*</b><input name="email" type="email" autocomplete="username" required value="${esc(S.f.email)}"></label>
+<label>Password<b>*</b><input name="pw" type="password" autocomplete="current-password" required></label>
+<div class="row" style="margin-top:30px"><button type="button" class="ghost" data-go="reset">Forgot Password?</button><button type="button" class="ghost" data-go="signup">Create an Account</button></div>
+<button class="btn">Login</button>${syncNote()}${S.err?`<p class="err">${esc(S.err)}</p>`:""}</form>`,
+signup:()=>`${head("Account Creation")}<form class="card" data-form="signup">${LOGO}<h2>Create an Account</h2><small class="hint">These details identify your account so you can log in and sync from any device.</small>
+<div class="row"><label>First Name<b>*</b><input name="fn" required autocomplete="given-name" value="${esc(S.f.fn)}"></label><label>Last Name<b>*</b><input name="ln" required autocomplete="family-name" value="${esc(S.f.ln)}"></label></div>
+<div class="row"><label>Phone Number<b>*</b><input name="ph" type="tel" required autocomplete="tel" value="${esc(S.f.ph)}"></label><label>Country<b>*</b><input name="co" required autocomplete="country-name" value="${esc(S.f.co)}"></label></div>
+<label>Password<b>*</b><input name="pw" type="password" minlength="10" required autocomplete="new-password"></label><small class="hint">At least 10 characters.</small>
+<label>Confirm Password<b>*</b><input name="pw2" type="password" required autocomplete="new-password"></label>
+<label>Email<b>*</b><input name="email" type="email" required autocomplete="email" value="${esc(S.f.email)}"></label>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" name="notif" style="width:auto"> I agree to receive notifications and alerts from BulletLyst.</label>
+<small class="hint">Optional. Your details stay on this device in this prototype.</small>
+<button class="btn" style="padding:10px 26px">Sign Up</button>${syncNote()}${S.err?`<p class="err">${esc(S.err)}</p>`:""}
+<p style="text-align:center"><button type="button" class="link" data-go="login">Back to log in</button></p></form>`,
+reset:()=>`${head("Password Recovery")}<form class="card" data-form="reset"><h2 style="text-decoration:none;text-align:center">Reset your password</h2>
+<p>Please provide the email that you used when you signed up for the account.</p><p>If you forgot the email, please <a href="mailto:support@bulletlyst.example" style="color:var(--acc)">contact us.</a></p>
+<label><b style="color:inherit;text-decoration:underline;font-size:20px">Email</b><b>*</b><input name="email" type="email" required></label>
+<div style="text-align:right"><button type="button" class="link" data-go="signup" style="font-size:12px;font-weight:700">Create an Account</button></div>
+<button class="btn" style="padding:10px 18px">Reset Password</button>
+${S.msg?`<p class="msg">${esc(S.msg)}</p>`:""}<p style="text-align:center"><button type="button" class="link" data-go="login">Back to log in</button></p></form>`,
+dash:()=>{const T=S.data.tasks,a=S.agenda,now=new Date();
+ const list=T.filter(t=>a==="all"?true:a==="week"?(t.due&&inWeek(t,now)):a==="month"?(t.due&&inMonth(t,now)):t.agenda===a);
+ const all=[{id:"all",n:"All",c:COLORS[0]},{id:"week",n:"This Week",c:COLORS[1]},{id:"month",n:"This Month",c:COLORS[2]},...S.data.agendas.map((g,i)=>({id:g.id,n:g.name,c:COLORS[(i+3)%6]}))];
+ const nm=(all.find(x=>x.id===a)||{}).n;
+ return head("Main Dashboard",fmt(now))+
+ `<div class="card"><button class="round" style="left:-8px;top:-8px" data-act="settings" aria-label="Settings">⚙</button>
+ <button class="sq" style="position:absolute;right:20px;top:20px;font-size:24px" data-go="cal" aria-label="Calendar">▦</button>
+ <h2>Agendas</h2><div class="shelf">${all.map(x=>`<button class="nb" data-act="agenda" data-id="${x.id}" aria-pressed="${x.id===a}"><i style="background:${x.c}"></i>${esc(x.n)}</button>`).join("")}<button class="nb" data-act="newagenda"><i style="background:var(--navy);color:#fff;font:44px/76px Arial;border-left:0">+</i>New</button></div></div>
+ <div class="card"><button class="sq" style="position:absolute;right:20px;top:20px" data-act="add" aria-label="Add task">+</button><h2>Upcoming Events</h2><i style="font-size:14px">From Agenda: <b><u>${esc(nm)}</u></b></i>
+ <div class="list" style="margin-top:12px">${items(list)}</div>
+ <button class="round" style="left:-8px;bottom:-8px" data-act="help" aria-label="Help">?</button></div>`},
+cal:()=>{const c=S.cal,y=c.getFullYear(),m=c.getMonth(),T=S.data.tasks.filter(t=>t.due),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+ let g="SMTWTFS".split("").map(d=>`<span>${d}</span>`).join("")+"<span></span>".repeat(first);
+ for(let d=1;d<=n;d++){const dt=new Date(y,m,d),has=T.some(t=>sameDay(new Date(t.due),dt));g+=`<button class="${sameDay(dt,c)?"sel":""} ${has?"has":""}" data-act="day" data-d="${d}">${d}</button>`}
+ return head("Calendar",fmt(new Date()))+
+ `<div class="card"><button class="sq" style="position:absolute;right:20px;top:20px;font-size:22px" data-go="dash" aria-label="Agendas">▤</button>
+ <button class="sq" style="position:absolute;right:20px;top:90px" data-act="add" aria-label="Add task">+</button>
+ <h3>Weekly Goals</h3><div class="list" style="max-height:170px;width:82%">${items(T.filter(t=>inWeek(t,c)))}</div>
+ <div class="cal" style="margin:18px 0"><div class="hd">${y}<div style="font-size:18px">${c.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</div></div>
+ <div class="nav"><button data-act="prev" aria-label="Previous month">‹</button>${c.toLocaleDateString("en-US",{month:"long",year:"numeric"})}<button data-act="next" aria-label="Next month">›</button></div><div class="g">${g}</div></div>
+ <h3>Monthly Goals</h3><div class="list" style="max-height:170px;width:82%">${items(T.filter(t=>inMonth(t,c)))}</div></div>`}
+};
+function render(){app.innerHTML=VIEWS[S.view]();}
+
+// ---------- dialogs ----------
+function dialog(html){dlg.innerHTML=html;dlg.showModal?dlg.showModal():dlg.setAttribute("open","")}
+const closeD=()=>dlg.close?dlg.close():dlg.removeAttribute("open");
+function taskDialog(){const c=S.cal;const def=new Date(S.view==="cal"?c:Date.now());def.setHours(9,0,0,0);
+ const v=new Date(def-def.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+ dialog(`<form data-form="task"><h2 style="font-size:22px">New Goal / Task</h2><label>Title<b>*</b><input name="title" required maxlength="80"></label>
+ <label>Notes<textarea name="notes" rows="2" maxlength="200"></textarea></label><label>Due<input name="due" type="datetime-local" value="${v}"></label>
+ <label>Agenda<select name="agenda"><option value="">(none)</option>${S.data.agendas.map(g=>`<option value="${g.id}" ${S.agenda===g.id?"selected":""}>${esc(g.name)}</option>`).join("")}</select></label>
+ <div class="row"><button type="button" class="ghost" style="padding:10px" data-act="close">Cancel</button><button class="btn" style="margin:0;width:100%">Save</button></div></form>`)}
+
+// ---------- reminders (only if the user opted in at sign-up) ----------
+let timer;
+function startReminders(){clearInterval(timer);const u=ACCT&&ACCT.profile;if(!u||!u.notif||!("Notification"in window))return;
+ if(Notification.permission==="default")Notification.requestPermission();
+ timer=setInterval(()=>{if(Notification.permission!=="granted")return;const now=Date.now();let ch=false;
+  S.data.tasks.forEach(t=>{if(t.due&&!t.done&&!t.notified&&new Date(t.due)<=now){t.notified=ch=true;new Notification("BulletLyst",{body:t.title})}});if(ch)save()},30000)}
+
+// ---------- events ----------
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go],[data-act]");if(!b)return;
+ if(b.dataset.go){S.view=b.dataset.go;S.err=S.msg="";render();return}
+ const id=b.dataset.id;
+ switch(b.dataset.act){
+ case"toggle":{const t=S.data.tasks.find(x=>x.id===id);if(t){t.done=!t.done;save();render()}break}
+ case"agenda":S.agenda=id;render();break;
+ case"newagenda":dialog(`<form data-form="agenda"><h2 style="font-size:22px">New Agenda</h2><label>Name<input name="name" required maxlength="24"></label><button class="btn">Create</button></form>`);break;
+ case"add":taskDialog();break;
+ case"close":closeD();break;
+ case"day":S.cal=new Date(S.cal.getFullYear(),S.cal.getMonth(),+b.dataset.d);render();break;
+ case"prev":S.cal=new Date(S.cal.getFullYear(),S.cal.getMonth()-1,1);render();break;
+ case"next":S.cal=new Date(S.cal.getFullYear(),S.cal.getMonth()+1,1);render();break;
+ case"help":dialog(`<h2 style="font-size:22px">Help</h2><p>Tap + to add a task, tap the circle to complete it, and pick an agenda notebook to filter your list. The calendar button shows your weekly and monthly goals.</p><button class="btn" data-act="close">Got it</button>`);break;
+ case"settings":dialog(`<h2 style="font-size:22px">Settings</h2><button class="btn" data-act="logout" style="width:100%;margin-top:8px">Log out</button><button class="btn" data-act="export" style="width:100%;margin-top:8px;background:var(--navy)">Download my data</button><button class="btn" data-act="wipe" style="width:100%;margin-top:8px;background:#b33">Delete my account &amp; data</button><button class="btn" data-act="close" style="background:none;color:var(--acc)">Close</button>`);break;
+ case"logout":clearInterval(timer);if(unsub)unsub();S.user=S.data=null;S.view="login";closeD();render();break;
+ case"export":{const o={profile:{...ACCT.profile,hash:undefined,salt:undefined},...S.data};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:"application/json"}));a.download="bulletlyst-data.json";a.click();break}
+ case"wipe":if(confirm("Permanently delete your account and all your tasks from this device?")){ACCT=null;ls.del("bl_acct");if(REF)REF.delete().catch(()=>{});if(unsub)unsub();clearInterval(timer);S.user=S.data=null;S.view="login";closeD();render()}break}});
+
+document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,k=f.dataset.form,v=Object.fromEntries(new FormData(f));
+ if(k==="task"){S.data.tasks.push({id:crypto.randomUUID(),title:v.title.trim(),notes:v.notes.trim(),due:v.due,agenda:v.agenda,done:false});save();closeD();render();return}
+ if(k==="agenda"){const g={id:crypto.randomUUID(),name:v.name.trim()};S.data.agendas.push(g);S.agenda=g.id;save();closeD();render();return}
+ const email=(v.email||"").trim().toLowerCase();await boot;S.f={fn:v.fn,ln:v.ln,ph:v.ph,co:v.co,email:v.email};
+ if(k==="reset"){S.msg="If an account exists for that email, we’ve sent instructions to reset your password. (Prototype: no email is actually sent.)";render();return}
+ if(k==="signup"){
+  if(v.pw!==v.pw2){S.err="Passwords don’t match.";return render()}
+  if(v.pw.length<10){S.err="Password must be at least 10 characters.";return render()}
+  if(!/^[+()\-\s\d]{7,20}$/.test(v.ph)){S.err="Please enter a valid phone number.";return render()}
+  if(ACCT){S.err="We couldn’t create that account. Try logging in instead.";return render()}
+  const salt=crypto.randomUUID();ACCT={profile:{fn:v.fn.trim(),ln:v.ln.trim(),ph:v.ph.trim(),co:v.co.trim(),email,notif:!!v.notif,salt,hash:await kdf(v.pw,salt)},agendas:[],tasks:[]};
+  load();save();render();return}
+ if(k==="login"){const u=ACCT&&ACCT.profile;const ok=u&&u.email===email&&(await kdf(v.pw,u.salt))===u.hash;
+  if(!ok){S.err="Incorrect email or password.";return render()}load();render()}});
+render();boot.then(()=>{if(!S.user)render()});
+</script>
+</body>
+</html>
